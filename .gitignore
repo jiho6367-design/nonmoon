@@ -8,3 +8,9 @@ test-results/
 playwright-report/
 backups/
 *.log
+
+dist-demo/
+coverage/
+*.bundle
+*.sqlite*
+.DS_Store

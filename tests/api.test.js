@@ -517,7 +517,7 @@ test("stored papers, cards and summaries survive restart, deletion cascades and 
   const card = success(
     await c.request(`/papers/${p.id}/cards`, {
       method: "POST",
-      body: { quote: "Persisted quote", page: 1 },
+      body: { quote: "Persisted quote", page: 1, visibility: "team" },
     }),
     201,
   );
@@ -1149,4 +1149,226 @@ test("only the owner can delete a team, cascading its resources while preserving
   await checkDeleted();
   await h.restart();
   await checkDeleted();
+});
+
+async function sharedPaper(t) {
+  const h = await harness(t),
+    owner = h.client(),
+    member = h.client();
+  await owner.register("기록자", "owner@example.test");
+  const colleague = await member.register("동료", "member@example.test");
+  const teamId = (await team(owner)).id;
+  success(
+    await owner.request(`/teams/${teamId}/members`, {
+      method: "POST",
+      body: { email: colleague.email },
+    }),
+    201,
+  );
+  const p = await paper(owner, teamId);
+  const cards = `/papers/${p.id}/cards`;
+  const card = success(
+    await owner.request(cards, {
+      method: "POST",
+      body: {
+        quote: "Private citation",
+        note: "내 생각은 여기만",
+        topic: "출처",
+      },
+    }),
+    201,
+  );
+  const path = `/cards/${card.id}`;
+  const patch = (who, body) => who.request(path, { method: "PATCH", body });
+  return { h, owner, member, teamId, p, cards, card, path, patch, colleague };
+}
+
+test("a new private card does not appear in a teammate's counts, search, updates or exports", async (t) => {
+  const { owner, member, teamId, p, cards, card, path, patch } =
+    await sharedPaper(t);
+  assert.equal(card.visibility, "private");
+  assert.equal(card.note, "내 생각은 여기만");
+  assert.equal(success(await owner.request(`/papers/${p.id}`)).cardCount, 1);
+  assert.equal(success(await member.request(`/papers/${p.id}`)).cardCount, 0);
+  for (const url of [
+    cards,
+    `/teams/${teamId}/cards?q=Private`,
+    `/teams/${teamId}/cards?q=생각`,
+  ])
+    assert.deepEqual(success(await member.request(url)), []);
+  denied(await patch(member, { isBookmarked: true }), 404);
+  denied(await patch(member, { visibility: "team" }), 404);
+  denied(await member.request(path, { method: "DELETE" }), 404);
+  for (const who of [owner, member])
+    for (const url of [
+      `/teams/${teamId}/export?format=csv`,
+      `/teams/${teamId}/export?format=json`,
+      `/papers/${p.id}/export?format=markdown`,
+    ])
+      assert.doesNotMatch(
+        JSON.stringify(success(await who.request(url))),
+        /Private citation|내 생각은 여기만/,
+      );
+});
+
+test("sharing reveals the quotation and team note only, while both researchers keep separate annotations", async (t) => {
+  const { h, owner, member, teamId, p, cards, path, patch } =
+    await sharedPaper(t);
+  const shared = success(
+    await patch(owner, { visibility: "team", teamNote: "공개한 내용" }),
+  );
+  assert.equal(shared.note, "내 생각은 여기만");
+  const [seen] = success(await member.request(cards));
+  assert.equal(seen.teamNote, "공개한 내용");
+  assert.equal(seen.note, "");
+  assert.equal(seen.canManage, false);
+  const mine = success(
+    await patch(member, { note: "동료의 관찰", isBookmarked: true }),
+  );
+  assert.equal(mine.note, "동료의 관찰");
+  for (const body of [
+    { teamNote: "덮어쓰기" },
+    { quote: "다른 원문" },
+    { visibility: "private" },
+    { note: "변조", page: 1 },
+  ])
+    denied(await patch(member, body), 403);
+  denied(await member.request(path, { method: "DELETE" }), 403);
+  await h.restart();
+  assert.equal(success(await member.request(cards))[0].note, "동료의 관찰");
+  assert.equal(success(await owner.request(cards))[0].note, "내 생각은 여기만");
+  assert.deepEqual(
+    success(await member.request(`/teams/${teamId}/cards?q=생각`)),
+    [],
+  );
+  assert.equal(
+    success(await owner.request(`/teams/${teamId}/cards?q=생각`)).length,
+    1,
+  );
+  for (const who of [owner, member])
+    for (const url of [
+      `/teams/${teamId}/export?format=json`,
+      `/teams/${teamId}/export?format=csv`,
+      `/papers/${p.id}/export?format=markdown`,
+    ]) {
+      const exported = JSON.stringify(success(await who.request(url)));
+      assert.match(exported, /공개한 내용/);
+      assert.match(exported, /Private citation/);
+      assert.doesNotMatch(exported, /내 생각은 여기만|동료의 관찰/);
+    }
+  success(await patch(owner, { visibility: "private" }));
+  assert.deepEqual(success(await member.request(cards)), []);
+  const detached = success(await member.request("/me/notes"));
+  assert.equal(detached.length, 1);
+  assert.equal(detached[0].note, "동료의 관찰");
+  assert.doesNotMatch(
+    JSON.stringify(detached),
+    /Private citation|공개한 내용|paperId|cardId/,
+  );
+  assert.deepEqual(success(await owner.request("/me/notes")), []);
+  denied(
+    await owner.request(`/me/notes/${detached[0].id}`, { method: "DELETE" }),
+    404,
+  );
+  success(
+    await member.request(`/me/notes/${detached[0].id}`, { method: "DELETE" }),
+    204,
+  );
+  assert.deepEqual(success(await member.request("/me/notes")), []);
+});
+
+test("membership removal preserves only the colleague's private note and revokes access to the source", async (t) => {
+  const { owner, member, teamId, p, patch, colleague } = await sharedPaper(t);
+  success(await patch(owner, { visibility: "team" }));
+  success(await patch(member, { note: "My private note" }));
+  success(
+    await owner.request(`/teams/${teamId}/members/${colleague.id}`, {
+      method: "DELETE",
+    }),
+    204,
+  );
+  denied(await member.request(`/papers/${p.id}/file`), 404);
+  denied(await patch(member, { note: "changed" }), 404);
+  const saved = success(await member.request("/me/notes"));
+  assert.equal(saved[0].note, "My private note");
+  assert.doesNotMatch(JSON.stringify(saved), /Private citation/);
+});
+
+test("legacy team cards stay shared, even after editing, without copying their team note into a private note", async (t) => {
+  const h = await harness(t),
+    c = h.client();
+  success(await c.request("/auth/demo", { method: "POST", body: {} }), 201);
+  const group = success(await c.request("/teams"))[0];
+  const [card] = success(await c.request(`/teams/${group.id}/cards`));
+  assert.equal(card.visibility, "team");
+  assert.ok(card.teamNote);
+  assert.equal(card.note, "");
+  const changed = success(
+    await c.request(`/cards/${card.id}`, {
+      method: "PATCH",
+      body: { note: "개인 의견" },
+    }),
+  );
+  assert.equal(changed.teamNote, card.teamNote);
+  assert.equal(changed.note, "개인 의견");
+});
+
+test("reading position is personal, bounded, and preserved after restart without appearing in team exports", async (t) => {
+  const { h, owner, member, teamId, p } = await sharedPaper(t);
+  const url = `/papers/${p.id}/position`;
+  for (const page of [0, 2, 1.2, "1"])
+    denied(await owner.request(url, { method: "PUT", body: { page } }), 400);
+  success(await owner.request(url, { method: "PUT", body: { page: 1 } }));
+  await h.restart();
+  const detail = `/papers/${p.id}`;
+  assert.equal(success(await owner.request(detail)).lastPage, 1);
+  assert.equal(success(await member.request(detail)).lastPage, null);
+  assert.doesNotMatch(
+    JSON.stringify(success(await owner.request(`/teams/${teamId}/export`))),
+    /lastPage|lastReadAt/,
+  );
+});
+
+test("selection boxes must fit the original page, and editing the quote invalidates the visual reference", async (t) => {
+  const { owner, patch, card, cards } = await sharedPaper(t);
+  const anchor = [
+    [0.1, 0.3, 0.5, 0.03],
+    [0.1, 0.34, 0.3, 0.03],
+  ];
+  const selected = success(await patch(owner, { anchor }));
+  assert.deepEqual(selected.anchor, anchor);
+  for (const body of [
+    { anchor: [[0.8, 0.9, 0.5, 0.2]] },
+    { anchor: [[0, 0, -1, 0.1]] },
+    { anchor: [[]] },
+    { anchor: "raw" },
+    { visibility: "public" },
+    { visibility: null },
+  ])
+    denied(await patch(owner, body), 400);
+  assert.deepEqual(success(await owner.request(cards))[0].anchor, anchor);
+  assert.equal(
+    success(await patch(owner, { quote: card.quote + " revised" })).anchor,
+    null,
+  );
+});
+
+test("manual edits do not inherit unverified summary evidence", async (t) => {
+  const { p, owner } = await sharedPaper(t);
+  const s = success(
+    await owner.request(`/papers/${p.id}/summaries`, {
+      method: "POST",
+      body: {},
+    }),
+    201,
+  );
+  assert.deepEqual(s.sourcePages, [1]);
+  const revised = success(
+    await owner.request(`/summaries/${s.id}`, {
+      method: "PATCH",
+      body: { summary: "A personal interpretation" },
+    }),
+  );
+  assert.deepEqual(revised.sourcePages, []);
+  assert.equal(revised.mode, "manual");
 });

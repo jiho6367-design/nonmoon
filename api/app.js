@@ -1,3 +1,4 @@
+import { createNotebook } from "./notebook.js";
 import express from "express";
 import multer from "multer";
 import { DatabaseSync } from "node:sqlite";
@@ -176,29 +177,15 @@ export function createApp({
         id,
       );
   };
-  const paperView = (req, row) => ({
+  const paperView = (req, row, exporting = false) => ({
     ...parse(row.data),
     id: row.id,
     teamId: row.team_id,
     fileUrl: `/api/papers/${row.id}/file`,
     uploader: userName(row.creator_id),
-    cardCount: get("SELECT count(*) n FROM cards WHERE paper_id=?", row.id).n,
-    isBookmarked: marked(req, "paper", row.id),
+    ...notebook.paperState(req, row.id, exporting),
+    ...(!exporting && { isBookmarked: marked(req, "paper", row.id) }),
   });
-  const cardView = (req, row) => {
-    const p = get("SELECT data FROM papers WHERE id=?", row.paper_id);
-    const metadata = parse(p.data);
-    return {
-      ...parse(row.data),
-      id: row.id,
-      paperId: row.paper_id,
-      creatorName: userName(row.creator_id),
-      isBookmarked: marked(req, "card", row.id),
-      paperTitle: metadata.title,
-      paperAuthor: metadata.author,
-      paperYear: metadata.year,
-    };
-  };
   const summaryView = (row) => ({
     ...parse(row.data),
     id: row.id,
@@ -230,7 +217,14 @@ export function createApp({
         (p) =>
           (!q ||
             (cards
-              ? [p.quote, p.topic, p.note, p.paperTitle, ...p.keywords]
+              ? [
+                  p.quote,
+                  p.topic,
+                  p.note,
+                  p.teamNote,
+                  p.paperTitle,
+                  ...p.keywords,
+                ]
               : [p.title, p.author, p.abstract, ...p.tags]
             )
               .join(" ")
@@ -254,6 +248,25 @@ export function createApp({
             : b.createdAt.localeCompare(a.createdAt),
       );
   };
+  const notebook = createNotebook({
+    db,
+    get,
+    all,
+    run,
+    transaction,
+    clean,
+    list,
+    boolean,
+    fail,
+    now,
+    userName,
+    marked,
+    mark,
+    itemAccess,
+    paperAccess,
+    teamAccess,
+    filterItems,
+  });
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
@@ -590,11 +603,14 @@ export function createApp({
     if (!member) fail(404, "NOT_FOUND", "팀원을 찾을 수 없습니다.");
     if (member.role === "owner")
       fail(409, "OWNER_REQUIRED", "팀 관리자는 제거할 수 없습니다.");
-    run(
-      "DELETE FROM members WHERE team_id=? AND user_id=?",
-      req.params.id,
-      req.params.userId,
-    );
+    transaction(() => {
+      notebook.removeMember(req.params.userId, req.params.id);
+      run(
+        "DELETE FROM members WHERE team_id=? AND user_id=?",
+        req.params.id,
+        req.params.userId,
+      );
+    });
     res.status(204).end();
   });
   app.get("/api/teams/:teamId/papers", (req, res) => {
@@ -725,115 +741,7 @@ export function createApp({
     }
     res.status(204).end();
   });
-  app.get("/api/teams/:teamId/cards", (req, res) => {
-    teamAccess(req, req.params.teamId);
-    res.json(
-      filterItems(
-        all(
-          "SELECT c.* FROM cards c JOIN papers p ON p.id=c.paper_id WHERE p.team_id=?",
-          req.params.teamId,
-        ).map((c) => cardView(req, c)),
-        req.query,
-        true,
-      ),
-    );
-  });
-  app.get("/api/papers/:id/cards", (req, res) => {
-    paperAccess(req, req.params.id);
-    res.json(
-      all("SELECT * FROM cards WHERE paper_id=?", req.params.id)
-        .map((c) => cardView(req, c))
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    );
-  });
-  const cardData = (body, previous, pageCount) => {
-    const data = { ...previous };
-    let changed = false;
-    for (const [key, max] of [
-      ["quote", 10000],
-      ["note", 10000],
-      ["topic", 200],
-    ])
-      if (key in body) {
-        data[key] = clean(body[key], key, max, key === "quote");
-        changed = true;
-      }
-    if ("keywords" in body) {
-      data.keywords = list(body.keywords);
-      changed = true;
-    }
-    if ("page" in body) {
-      if (
-        !Number.isInteger(body.page) ||
-        body.page < 1 ||
-        body.page > pageCount
-      )
-        fail(
-          400,
-          "VALIDATION_ERROR",
-          `페이지는 1~${pageCount} 사이의 정수여야 합니다.`,
-        );
-      data.page = body.page;
-      changed = true;
-    }
-    return { data, changed };
-  };
-  app.post("/api/papers/:id/cards", (req, res) => {
-    const paper = paperAccess(req, req.params.id);
-    const { data } = cardData(
-      req.body,
-      {
-        quote: "",
-        note: "",
-        topic: "",
-        page: 1,
-        keywords: [],
-        createdAt: now(),
-        updatedAt: now(),
-      },
-      parse(paper.data).pageCount,
-    );
-    if (!data.quote) fail(400, "VALIDATION_ERROR", "인용문을 입력해 주세요.");
-    if ("isBookmarked" in req.body) boolean(req.body.isBookmarked);
-    const id = randomUUID();
-    transaction(() => {
-      run(
-        "INSERT INTO cards VALUES(?,?,?,?)",
-        id,
-        paper.id,
-        req.user.id,
-        json(data),
-      );
-      if (req.body.isBookmarked) mark(req, "card", id, true);
-    });
-    res
-      .status(201)
-      .json(cardView(req, get("SELECT * FROM cards WHERE id=?", id)));
-  });
-  app.patch("/api/cards/:id", (req, res) => {
-    const card = itemAccess(req, "cards", req.params.id);
-    const paper = paperAccess(req, card.paper_id);
-    const { data, changed } = cardData(
-      req.body,
-      parse(card.data),
-      parse(paper.data).pageCount,
-    );
-    if (!changed && !("isBookmarked" in req.body))
-      fail(400, "VALIDATION_ERROR", "수정할 필드를 입력해 주세요.");
-    if ("isBookmarked" in req.body)
-      mark(req, "card", card.id, req.body.isBookmarked);
-    data.updatedAt = now();
-    run("UPDATE cards SET data=? WHERE id=?", json(data), card.id);
-    res.json(cardView(req, get("SELECT * FROM cards WHERE id=?", card.id)));
-  });
-  app.delete("/api/cards/:id", (req, res) => {
-    const card = itemAccess(req, "cards", req.params.id);
-    transaction(() => {
-      run("DELETE FROM bookmarks WHERE kind='card' AND resource_id=?", card.id);
-      run("DELETE FROM cards WHERE id=?", card.id);
-    });
-    res.status(204).end();
-  });
+  notebook.mount(app);
   app.get("/api/papers/:id/summaries", (req, res) => {
     paperAccess(req, req.params.id);
     res.json(
@@ -886,6 +794,7 @@ export function createApp({
       ...parse(row.data),
       summary,
       mode: "manual",
+      sourcePages: [],
       updatedAt: now(),
     };
     run("UPDATE summaries SET data=? WHERE id=?", json(data), row.id);
@@ -899,12 +808,9 @@ export function createApp({
   app.get("/api/teams/:id/export", (req, res) => {
     const team = teamAccess(req, req.params.id);
     const papers = all("SELECT * FROM papers WHERE team_id=?", team.id).map(
-      (p) => paperView(req, p),
+      (p) => paperView(req, p, true),
     );
-    const cards = all(
-      "SELECT c.* FROM cards c JOIN papers p ON p.id=c.paper_id WHERE p.team_id=?",
-      team.id,
-    ).map((c) => cardView(req, c));
+    const cards = notebook.cards(req, "team", team.id, true);
     const summaries = all(
       "SELECT s.* FROM summaries s JOIN papers p ON p.id=s.paper_id WHERE p.team_id=?",
       team.id,
@@ -963,9 +869,7 @@ export function createApp({
       .attachment(`nonmoon-paper.${format === "bibtex" ? "bib" : "md"}`)
       .type("text/plain");
     if (format === "bibtex") return res.send(bib(p));
-    const cards = all("SELECT * FROM cards WHERE paper_id=?", p.id).map((c) =>
-      cardView(req, c),
-    );
+    const cards = notebook.cards(req, "paper", p.id, true);
     const summaries = all("SELECT * FROM summaries WHERE paper_id=?", p.id).map(
       summaryView,
     );

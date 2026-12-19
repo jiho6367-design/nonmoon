@@ -1,0 +1,15 @@
+# Reproducible checkouts for the active app on Windows and Unix.
+api/** text eol=lf
+client/** text eol=lf
+shared/** text eol=lf
+scripts/** text eol=lf
+tests/** text eol=lf
+.github/** text eol=lf
+package*.json text eol=lf
+playwright*.js text eol=lf
+*.md text eol=lf
+*.bat -text
+*.pdf binary
+*.png binary
+*.mp4 binary
+*.woff2 binary
