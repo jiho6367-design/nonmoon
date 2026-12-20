@@ -1,8 +1,6 @@
 # 원본 코드 리뷰와 개인 개선 계획
 
-기준: `second-main22` 커밋 `fbd273a7207e352056d7dec590ccbac0527f2c28`.
-개인 개선 브랜치: `jiho/individual-improvement`.
-검토일: 2026-10-11. 강지호의 요청으로 AI와 함께 검토·구현·검증.
+2026년 10월 11일에 작성한 [팀 제출본 검토 기록](https://github.com/jiho6367-design/nonmoon/tree/fbd273a7207e352056d7dec590ccbac0527f2c28)입니다. 아래 경로는 제출본 기준입니다. 강지호의 요청으로 AI와 함께 검토했습니다. [당시 개인 개선판](https://github.com/jiho6367-design/nonmoon/tree/e7051151cc91043e1b2eea18a6cc0d9d0509abfb)과 [현재 검증 기록](VERIFICATION.md)을 구분해 읽어 주세요.
 
 이 검토는 저장소에 제출된 코드의 현재 상태를 대상으로 한다. 당시 다른 로컬 파일을 포함한 팀 시연의 실제 동작을 부정하거나 팀원의 기여도를 평가하는 자료가 아니다.
 
