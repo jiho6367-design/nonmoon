@@ -8,7 +8,7 @@ tests/** text eol=lf
 package*.json text eol=lf
 playwright*.js text eol=lf
 *.md text eol=lf
-*.bat -text
+*.bat text eol=crlf
 *.pdf binary
 *.png binary
 *.mp4 binary

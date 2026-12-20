@@ -1,3 +1,7 @@
+export const isDemo = false;
+export const exportUrl = (path) => "/api" + path;
+export const resetDemo = () => {};
+
 export async function api(path, options = {}) {
   const { body, ...rest } = options;
   const response = await fetch(`/api${path}`, {

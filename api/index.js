@@ -10,8 +10,9 @@ const { app, close } = createApp({
   openaiModel: process.env.OPENAI_MODEL,
   secureCookies: process.env.SECURE_COOKIES === "true",
 });
-const server = app.listen(port, process.env.HOST || "127.0.0.1", () =>
-  console.log(`Nonmoon: http://localhost:${port} (summary: ${provider})`),
+const host = process.env.HOST || "127.0.0.1";
+const server = app.listen(port, host, () =>
+  console.log(`Nonmoon: http://${host}:${port} (summary: ${provider})`),
 );
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () =>

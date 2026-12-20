@@ -4,4 +4,7 @@ import App from "./App.jsx";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/noto-sans-kr";
 import "./styles.css";
+import "./layout.css";
+import "./collection.css";
+import "./notebook.css";
 createRoot(document.getElementById("root")).render(<App />);

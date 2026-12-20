@@ -1,0 +1,575 @@
+.top {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.top-inner,
+.main {
+  width: min(100% - 104px, 1220px);
+  margin: auto;
+}
+.top-inner,
+.account-menu,
+.demo-menu,
+.top nav,
+.brand,
+.teams,
+.demo-menu a {
+  display: flex;
+  align-items: center;
+}
+.top-inner {
+  min-height: 76px;
+  gap: clamp(26px, 4.7vw, 80px);
+}
+.brand {
+  gap: 8px;
+  font-size: 29px;
+  letter-spacing: -0.064em;
+  font-weight: 820;
+  color: #242443;
+  line-height: 1.1;
+}
+.brand svg {
+  width: 36px;
+  height: 36px;
+}
+.top nav {
+  align-self: stretch;
+  gap: 27px;
+}
+.top nav button {
+  height: 100%;
+  color: var(--muted);
+  font-weight: 570;
+  font-size: 15px;
+  position: relative;
+}
+.top nav button[aria-current],
+.top nav button:hover {
+  color: var(--brand);
+  font-weight: 660;
+}
+.top nav button[aria-current]:after {
+  position: absolute;
+  bottom: -1px;
+  content: "";
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+  left: 0;
+  right: 0;
+}
+.top nav svg {
+  width: 19px;
+  height: 19px;
+}
+.demo-menu,
+.account-menu {
+  margin-left: auto;
+}
+.demo-menu {
+  gap: 18px;
+  color: var(--shade);
+  font-size: 14px;
+}
+.demo-menu button,
+.demo-menu a {
+  gap: 5px;
+  font-weight: 570;
+}
+.demo-menu svg {
+  width: 16px;
+  height: 16px;
+}
+.demo-menu a {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.badge {
+  padding: 4px 11px;
+  border-radius: 30px;
+  background: #f0efff;
+  color: #4841b6;
+  font-size: 13px;
+  font-weight: 640;
+}
+.account-menu {
+  gap: 6px;
+  min-width: 0;
+}
+.teams {
+  position: relative;
+  min-width: 0;
+}
+.teams svg {
+  position: absolute;
+  pointer-events: none;
+  width: 16px;
+  left: 10px;
+  color: var(--muted);
+}
+.teams svg:last-child {
+  left: auto;
+  right: 8px;
+}
+.teams select {
+  appearance: none;
+  padding: 7px 30px 7px 34px;
+  font-weight: 580;
+  max-width: 186px;
+  border-color: var(--line);
+  text-overflow: ellipsis;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6e6ff;
+  color: #4640b1;
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  flex-shrink: 0;
+  font-weight: 650;
+  font-size: 14px;
+}
+.main {
+  padding: 38px 0 70px;
+}
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.section-title h1 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.count {
+  font-size: 15px;
+  display: inline-grid;
+  min-width: 28px;
+  height: 27px;
+  place-items: center;
+  border-radius: 9px;
+  background: #e6e6fb;
+  color: #453db6;
+  letter-spacing: -0.01em;
+  font-weight: 710;
+  padding: 0 7px;
+}
+.demo-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.demo-info:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  background: #8e89e0;
+  border-radius: 50%;
+}
+.auth-page {
+  min-height: 100svh;
+  display: grid;
+  padding: 38px;
+  place-items: center;
+  background: #f1f2fa;
+}
+.auth-box {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  max-width: 1024px;
+  width: 100%;
+  background: white;
+  border: 1px solid #dfe0f1;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px #2b285609;
+}
+.auth-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 52px;
+  background: #e7e7ff;
+  padding: 48px 52px 12px;
+  overflow: hidden;
+}
+.auth-art h1 {
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.36;
+  margin-bottom: 17px;
+  color: #252355;
+  letter-spacing: -0.06em;
+}
+.auth-art p {
+  line-height: 1.8;
+  font-size: 16px;
+  color: #525575;
+}
+.auth-art .desk-art {
+  align-self: center;
+  width: 120%;
+}
+.auth-form {
+  padding: 62px clamp(38px, 5vw, 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.auth-form h2 {
+  font-size: 27px;
+}
+.auth-form p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.auth-form form,
+.auth-example {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+.auth-form input,
+.auth-form .primary,
+.auth-example button {
+  min-height: 48px;
+}
+.auth-form form .primary {
+  margin-top: 5px;
+}
+.auth-example {
+  border-top: 1px solid var(--thin);
+  padding-top: 22px;
+  gap: 12px;
+}
+.auth-example small {
+  font-size: 12.5px;
+}
+.manage {
+  max-width: 970px;
+  margin: auto;
+}
+.manage .section-title {
+  flex-wrap: wrap;
+}
+.manage p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.panel {
+  padding: 26px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  margin: 23px 0;
+}
+.panel h2 {
+  margin-bottom: 16px;
+  font-size: 19px;
+}
+.panel h2 span {
+  color: var(--brand);
+}
+.panel .secondary {
+  padding: 6px 14px;
+  min-height: 36px;
+}
+.table-wrap {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  min-width: 600px;
+}
+.table-wrap th {
+  background: #f4f5fb;
+  color: #4b526a;
+  font-size: 13px;
+  font-weight: 600;
+}
+.table-wrap th,
+.table-wrap td {
+  padding: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table-wrap td:nth-child(2) {
+  word-break: break-word;
+}
+@media (max-width: 1200px) {
+  .main,
+  .top-inner {
+    width: calc(100% - 64px);
+  }
+  .top-inner {
+    gap: 28px;
+  }
+  .top nav {
+    gap: 19px;
+  }
+  .teams select {
+    max-width: 144px;
+  }
+}
+@media (max-width: 1000px) {
+  .top nav svg {
+    display: none;
+  }
+  .top nav {
+    gap: 14px;
+  }
+  .avatar {
+    display: none;
+  }
+  .top-inner {
+    gap: 18px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+  .auth-art {
+    padding: 42px 30px 16px;
+  }
+}
+@media (max-width: 850px) {
+  .main,
+  .top-inner {
+    width: calc(100% - 44px);
+  }
+  .top-inner {
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 0;
+    padding-top: 14px;
+  }
+  .top nav {
+    order: 3;
+    height: 46px;
+    width: 100%;
+    gap: 22px;
+  }
+  .top nav svg {
+    display: block;
+  }
+  .main {
+    padding: 27px 0 54px;
+  }
+  .teams select {
+    max-width: 184px;
+  }
+  .avatar {
+    display: grid;
+  }
+  .section-title {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 745px) {
+  .auth-page {
+    padding: 20px;
+  }
+  .auth-box {
+    max-width: 480px;
+    grid-template-columns: 1fr;
+    border-radius: 20px;
+  }
+  .auth-art {
+    padding: 25px 26px;
+    gap: 22px;
+    position: relative;
+  }
+  .auth-art .brand {
+    font-size: 24px;
+  }
+  .auth-art .brand svg {
+    width: 29px;
+    height: 29px;
+  }
+  .auth-art h1 {
+    font-size: 24px;
+    line-height: 1.4;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .auth-art .desk-art {
+    position: absolute;
+    right: -31px;
+    width: 54%;
+    bottom: 8px;
+  }
+  .auth-art p {
+    display: none;
+  }
+  .auth-form {
+    padding: 29px 26px;
+    gap: 8px;
+  }
+  .auth-form h2 {
+    font-size: 23px;
+  }
+  .auth-form form,
+  .auth-example {
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .auth-example {
+    padding-top: 16px;
+  }
+  .demo-info:before {
+    display: none;
+  }
+  .section-title:has(.demo-info) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .top-inner,
+  .main {
+    width: calc(100% - 32px);
+  }
+  .main {
+    padding-top: 22px;
+  }
+  .top-inner {
+    gap: 7px;
+    padding-top: 12px;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 5px;
+  }
+  .brand svg {
+    height: 29px;
+    width: 29px;
+  }
+  .top nav {
+    height: 45px;
+    gap: 0;
+    justify-content: space-around;
+  }
+  .top nav button {
+    font-size: 14px;
+    flex: 1;
+    gap: 5px;
+  }
+  .top nav button svg {
+    height: 16px;
+    width: 16px;
+  }
+  .demo-menu {
+    gap: 11px;
+    font-size: 13px;
+  }
+  .demo-menu button span,
+  .avatar,
+  .teams svg:first-of-type {
+    display: none;
+  }
+  .demo-menu button {
+    width: 32px;
+    height: 34px;
+  }
+  .demo-menu a {
+    padding-left: 11px;
+    gap: 1px;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+  .account-menu {
+    gap: 1px;
+  }
+  .teams select {
+    max-width: 112px;
+    font-size: 13px;
+    padding: 7px 24px 7px 9px;
+  }
+  .teams svg:last-child {
+    right: 5px;
+  }
+  .section-title {
+    margin-bottom: 16px;
+  }
+  .section-title .primary {
+    padding: 9px 12px;
+    min-height: 38px;
+  }
+  .count {
+    font-size: 14px;
+    height: 23px;
+    min-width: 24px;
+  }
+  .demo-info {
+    font-size: 12.5px;
+  }
+  .auth-page {
+    padding: 14px;
+  }
+  .panel {
+    padding: 18px;
+  }
+}
+@media (max-width: 420px) {
+  .top nav:has(:nth-child(4)) svg {
+    display: none;
+  }
+  .teams select {
+    max-width: 94px;
+  }
+  .auth-art .desk-art {
+    right: -29px;
+    bottom: 18px;
+    width: 48%;
+  }
+  .auth-art h1 {
+    font-size: 21px;
+  }
+  .auth-form,
+  .auth-art {
+    padding: 23px 20px;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 20px;
+  }
+  .teams select {
+    max-width: 72px;
+  }
+  .account-menu .icon-btn {
+    width: 30px;
+  }
+  .demo-menu {
+    gap: 5px;
+  }
+  .top-inner,
+  .main {
+    width: calc(100% - 24px);
+  }
+  .auth-art .desk-art {
+    display: none;
+  }
+}

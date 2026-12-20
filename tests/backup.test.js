@@ -24,6 +24,31 @@ test("stopped-app backup restores accounts, sessions, papers and original PDF by
   assert.equal(response.status, 201);
   const user = (await response.json()).user;
   const cookie = response.headers.get("set-cookie").split(";")[0];
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+  const call = async (route, method = "GET", body) => {
+    const res = await fetch(base + route, {
+      method,
+      headers: { Cookie: cookie, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.ok(res.ok);
+    return res.json();
+  };
+  const [oldTeam] = await call("/teams");
+  const [paper] = await call(`/teams/${oldTeam.id}/papers`);
+  const url = `/papers/${paper.id}`;
+  const original = Buffer.from(
+    await (
+      await fetch(base + url + "/file", { headers: { Cookie: cookie } })
+    ).arrayBuffer(),
+  );
+  const [legacy] = await call(url + "/cards");
+  const privateCard = await call(url + "/cards", "POST", {
+    quote: "복원용 인용문",
+    note: "비공개 기록",
+    anchor: [[0.1, 0.2, 0.4, 0.04]],
+  });
+  await call(url + "/position", "PUT", { page: 1 });
   await new Promise((resolve) => server.close(resolve));
   runtime.close();
   execFileSync(
@@ -50,12 +75,19 @@ test("stopped-app backup restores accounts, sessions, papers and original PDF by
     assert.equal(papers.length, 2);
     const pdf = await fetch(`${base}/papers/${papers[0].id}/file`, options);
     assert.equal(pdf.status, 200);
-    assert.equal(
-      Buffer.from(await pdf.arrayBuffer())
-        .subarray(0, 5)
-        .toString(),
-      "%PDF-",
+    assert.deepEqual(Buffer.from(await pdf.arrayBuffer()), original);
+    assert.equal(papers[0].lastPage, 1);
+    const cards = await (await fetch(base + url + "/cards", options)).json();
+    assert.deepEqual(
+      cards.find((c) => c.id === legacy.id),
+      legacy,
     );
+    assert.deepEqual(
+      cards.find((c) => c.id === privateCard.id),
+      privateCard,
+    );
+    assert.equal(privateCard.visibility, "private");
+    assert.equal(privateCard.note, "비공개 기록");
   } finally {
     await new Promise((resolve) => server.close(resolve));
     runtime.close();

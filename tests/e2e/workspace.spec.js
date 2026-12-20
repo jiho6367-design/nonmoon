@@ -8,9 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 async function demo(page) {
   await page.getByRole("button", { name: "샘플 연구 공간 둘러보기" }).click();
-  await expect(
-    page.getByRole("heading", { name: "논문 아카이브." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "논문 서가" })).toBeVisible();
   await expect(page.locator(".paper-tile")).toHaveCount(2);
 }
 async function save(page) {
@@ -33,10 +31,16 @@ test("demo research journey persists cards, edits, summaries, export and server 
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await mkdir("docs/images", { recursive: true });
-  await page.screenshot({ path: "docs/images/login.png", fullPage: true });
+  await mkdir("test-results/snapshots", { recursive: true });
+  await page.screenshot({
+    path: "test-results/snapshots/login.png",
+    fullPage: true,
+  });
   await demo(page);
-  await page.screenshot({ path: "docs/images/archive.png", fullPage: true });
+  await page.screenshot({
+    path: "test-results/snapshots/archive.png",
+    fullPage: true,
+  });
   await page
     .getByRole("button", {
       name: "함께 읽는 연구: 협업 독서의 설계",
@@ -90,7 +94,10 @@ test("demo research journey persists cards, edits, summaries, export and server 
     .fill("원문을 직접 읽고 확인한 메모입니다.");
   await save(page);
   await expect(page.locator(".summary-card")).toHaveCount(2);
-  await page.screenshot({ path: "docs/images/reading.png", fullPage: true });
+  await page.screenshot({
+    path: "test-results/snapshots/reading.png",
+    fullPage: true,
+  });
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Markdown 내보내기" }).click();
   expect((await download).suggestedFilename()).toBe("nonmoon-paper.md");
@@ -226,7 +233,10 @@ test("mobile archive/detail/modals fit viewport and keyboard closes dialog", asy
   await noOverflow(page);
   await demo(page);
   await noOverflow(page);
-  await page.screenshot({ path: "docs/images/mobile.png", fullPage: true });
+  await page.screenshot({
+    path: "test-results/snapshots/mobile.png",
+    fullPage: true,
+  });
   await page.getByRole("button", { name: "논문 추가" }).click();
   await expect(
     page.getByRole("dialog", { name: "새 논문 추가" }),

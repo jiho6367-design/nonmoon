@@ -1,0 +1,495 @@
+.quote-card,
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 18px 20px 0;
+  gap: 13px;
+}
+.quote-card.active {
+  border-color: #a29df1;
+  box-shadow: 0 0 0 2px #eae9ff;
+}
+.quote-card .tags,
+.quote-card h3 {
+  margin: 0;
+}
+.quote-card h3 {
+  letter-spacing: -0.025em;
+  font-size: 16px;
+}
+.quote-title,
+.table-title {
+  display: block;
+  text-align: left;
+  font-weight: 620;
+  font-size: 14px;
+  color: #534dc5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #cbc9f1;
+}
+.table-title {
+  margin: 11px 0 6px;
+  font-size: 13px;
+}
+.card-top,
+.card-actions,
+.scope,
+.source-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-top {
+  margin: -4px -7px -1px 0;
+}
+.card-top .icon-btn {
+  margin-left: auto;
+}
+.scope {
+  background: #f0f1f6;
+  color: #525a71;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 9px;
+  gap: 4px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.scope.team {
+  background: #e2f5ee;
+  color: #1d6a54;
+}
+.scope svg,
+.source-link svg {
+  width: 14px;
+  height: 14px;
+}
+.source-link {
+  font-size: 14px;
+  font-weight: 680;
+  gap: 2px;
+  color: var(--brand);
+  padding: 4px 0;
+}
+.source-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+blockquote {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: #f6f6fe;
+  border-radius: 10px;
+  padding: 15px;
+  font-weight: 510;
+  line-height: 1.75;
+  font-size: 15px;
+  color: #2a2d4b;
+  white-space: pre-wrap;
+  word-break: normal;
+}
+blockquote svg {
+  width: 16px;
+  color: #6059c9;
+  fill: #d4d3ff;
+}
+.note-line small {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c6380;
+  margin-bottom: 4px;
+}
+.note-line p,
+.summary-card p {
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: normal;
+}
+.card-actions {
+  margin-top: auto;
+  padding: 12px 0;
+  border-top: 1px solid var(--thin);
+  font-size: 13px;
+  color: var(--muted);
+  gap: 14px;
+}
+.card-actions small {
+  margin-right: auto;
+  font-size: 12px;
+}
+.card-actions button {
+  flex-shrink: 0;
+  min-height: 24px;
+}
+.clips-table table {
+  table-layout: fixed;
+  min-width: 885px;
+}
+.clips-table th:first-child {
+  width: 31%;
+}
+.clips-table th:nth-child(2) {
+  width: 20%;
+}
+.clips-table th:last-child {
+  width: 107px;
+  text-align: center;
+}
+.clips-table td {
+  vertical-align: top;
+}
+.clips-table .row-tools {
+  text-align: center;
+}
+.row-tools .text-action,
+.clips-table form .text-action {
+  display: block;
+  font-size: 13px;
+  margin: auto;
+}
+.clips-table input,
+.clips-table textarea {
+  font-size: 14px;
+  padding: 8px;
+}
+.clips-table form {
+  text-align: center;
+}
+.clips-table .small-primary {
+  gap: 3px;
+}
+.clips-table tr:focus-within {
+  background: #f9f9ff;
+}
+.clips-table .error {
+  font-size: 13px;
+  padding: 8px;
+  gap: 3px;
+}
+
+.reader-main {
+  width: min(calc(100% - 68px), 1580px);
+  padding: 0 0 26px;
+}
+.reader-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 78px;
+  padding: 17px 0;
+}
+.reader-header h1 {
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+.back {
+  font-size: 14px;
+  color: var(--muted);
+  padding-right: 20px;
+  border-right: 1px solid #d4d6e5;
+  flex-shrink: 0;
+  min-height: 25px;
+}
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.82fr) minmax(380px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.pdf-section,
+.notebook {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  min-width: 0;
+}
+.pdf-toolbar,
+.pdf-toolbar a,
+.exports,
+.exports a {
+  display: flex;
+  align-items: center;
+}
+.pdf-toolbar {
+  gap: 10px;
+  padding: 13px 20px;
+  min-height: 51px;
+  color: #535975;
+  font-size: 14px;
+}
+.pdf-toolbar > span {
+  margin-right: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 560;
+}
+.pdf-toolbar a,
+.exports a {
+  gap: 4px;
+  flex-shrink: 0;
+  font-weight: 570;
+  font-size: 13px;
+}
+.pdf-toolbar a + a {
+  margin-left: 8px;
+}
+.pdf-toolbar a svg,
+.exports a svg {
+  width: 16px;
+  height: 16px;
+}
+.notebook {
+  display: flex;
+  flex-direction: column;
+  max-height: max(570px, calc(100dvh - 182px));
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  padding: 0 10px;
+}
+.tabs button {
+  flex: 1;
+  min-height: 51px;
+  color: #595f7a;
+  font-size: 14px;
+  gap: 6px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+  border-radius: 5px 5px 0 0;
+}
+.tabs svg {
+  width: 16px;
+  height: 16px;
+}
+.tabs button[aria-selected="true"] {
+  color: var(--brand);
+  font-weight: 690;
+  border-color: var(--brand);
+}
+.tabs button:focus-visible,
+.tab-body:focus-visible {
+  outline-offset: -3px;
+}
+.tab-body {
+  padding: 18px;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-height: 340px;
+}
+.tab-body > * {
+  flex-shrink: 0;
+}
+.tab-body > small {
+  font-size: 13px;
+  margin: -4px 0 1px;
+}
+.tab-body .empty {
+  padding: 50px 16px;
+}
+.tab-body .empty h2 {
+  font-size: 16px;
+}
+.tab-body .quote-card,
+.summary-card {
+  padding: 16px 16px 0;
+  border-radius: 13px;
+  gap: 12px;
+}
+.summary-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.summary-controls button {
+  flex: auto;
+  font-size: 13px;
+  padding: 10px;
+  gap: 5px;
+}
+.summary-controls svg {
+  width: 16px;
+  height: 16px;
+}
+.summary-card strong {
+  color: #4641b7;
+}
+.sources {
+  gap: 12px;
+}
+.paper-info {
+  padding: 5px;
+}
+.paper-info h2 {
+  font-size: 19px;
+}
+.paper-info h3 {
+  margin: 23px 0 10px;
+}
+.paper-info p {
+  line-height: 1.85;
+  font-size: 14px;
+  margin: 9px 0 19px;
+  color: #555e77;
+}
+.exports {
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  color: var(--brand);
+}
+.exports small {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+@media (max-width: 1190px) {
+  .reader-main {
+    width: calc(100% - 42px);
+  }
+  .reading-layout {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1.6fr) minmax(365px, 1fr);
+  }
+  .tab-body {
+    padding: 14px;
+  }
+}
+@media (max-width: 960px) {
+  .reading-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .reader-main {
+    width: min(760px, 100% - 36px);
+  }
+  .reader-header {
+    min-height: 70px;
+    gap: 15px;
+  }
+  .reader-header h1 {
+    font-size: 19px;
+  }
+  .notebook {
+    max-height: none;
+  }
+  .tab-body {
+    overflow: visible;
+    min-height: 0;
+  }
+  .pdf-section,
+  .notebook {
+    border-radius: 13px;
+  }
+  .card-actions button {
+    min-height: 32px;
+  }
+}
+@media (max-width: 550px) {
+  .reader-main {
+    width: calc(100% - 20px);
+  }
+  .reader-header {
+    min-height: 55px;
+    padding: 14px 5px;
+    gap: 11px;
+  }
+  .reader-header h1 {
+    font-size: 16px;
+  }
+  .back {
+    padding-right: 10px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .back svg {
+    width: 16px;
+  }
+  .pdf-toolbar {
+    padding: 9px 12px;
+    gap: 7px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  .pdf-toolbar > a {
+    gap: 2px;
+    font-size: 12px;
+  }
+  .pdf-toolbar a + a {
+    margin-left: 3px;
+  }
+  .tabs {
+    padding: 0 5px;
+  }
+  .tabs button {
+    font-size: 13px;
+    min-height: 46px;
+    gap: 4px;
+  }
+  .tabs button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .tab-body {
+    padding: 12px;
+    gap: 13px;
+  }
+  .tab-body > small {
+    font-size: 12px;
+  }
+  .tab-body .quote-card,
+  .quote-card,
+  .summary-card {
+    padding: 13px 14px 0;
+  }
+  .summary-controls button {
+    padding: 10px 8px;
+  }
+  blockquote {
+    font-size: 14px;
+    padding: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .tabs svg {
+    display: none;
+  }
+  .summary-controls svg {
+    display: none;
+  }
+  .summary-controls button {
+    font-size: 12.5px;
+    padding: 9px 6px;
+  }
+}
+
+.page-edit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--shade);
+}
+.page-edit input {
+  width: 74px;
+}
+.clips-table .pre,
+.note-line p {
+  word-break: keep-all;
+}

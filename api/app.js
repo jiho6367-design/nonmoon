@@ -1,3 +1,4 @@
+import { filterLibrary } from "../shared/library.js";
 import { createNotebook } from "./notebook.js";
 import express from "express";
 import multer from "multer";
@@ -212,41 +213,11 @@ export function createApp({
     const sort = query.sort || "recent";
     if (!["recent", "oldest", "title"].includes(sort))
       fail(400, "VALIDATION_ERROR", "정렬 방식을 확인해 주세요.");
-    return items
-      .filter(
-        (p) =>
-          (!q ||
-            (cards
-              ? [
-                  p.quote,
-                  p.topic,
-                  p.note,
-                  p.teamNote,
-                  p.paperTitle,
-                  ...p.keywords,
-                ]
-              : [p.title, p.author, p.abstract, ...p.tags]
-            )
-              .join(" ")
-              .toLocaleLowerCase()
-              .includes(q)) &&
-          (!author ||
-            (cards ? p.paperAuthor : p.author)
-              .toLocaleLowerCase()
-              .includes(author)) &&
-          (!yr || (cards ? p.paperYear : p.year) === yr) &&
-          (query.bookmarked !== "true" || p.isBookmarked),
-      )
-      .sort((a, b) =>
-        sort === "title"
-          ? (a.title || a.paperTitle).localeCompare(
-              b.title || b.paperTitle,
-              "ko",
-            )
-          : sort === "oldest"
-            ? a.createdAt.localeCompare(b.createdAt)
-            : b.createdAt.localeCompare(a.createdAt),
-      );
+    return filterLibrary(
+      items,
+      { q, author, year: yr, sort, bookmarked: query.bookmarked === "true" },
+      cards,
+    );
   };
   const notebook = createNotebook({
     db,
@@ -882,6 +853,18 @@ export function createApp({
       error: { code: "NOT_FOUND", message: "API 경로를 찾을 수 없습니다." },
     }),
   );
+  // Serve only PDF.js rendering resources from this installation. Some CJK
+  // documents refer to predefined character maps instead of embedding them.
+  for (const directory of ["cmaps", "standard_fonts", "wasm"]) {
+    const root = fileURLToPath(
+      new URL(`../node_modules/pdfjs-dist/${directory}/`, import.meta.url),
+    );
+    app.use(
+      "/pdfjs/" + directory,
+      express.static(root, { index: false, redirect: false }),
+    );
+  }
+  app.use("/pdfjs", (_req, res) => res.sendStatus(404));
   const dist = fileURLToPath(new URL("../dist", import.meta.url));
   if (existsSync(path.join(dist, "index.html"))) {
     app.use(express.static(dist));
